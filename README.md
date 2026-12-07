@@ -57,151 +57,115 @@
 </a>
 </div>
 
-> [!CAUTION]
-> 
-> - 近来发现，包括本字体在内的众多开源字体在淘宝、小红书等平台被不法商家倒卖，违反了SIL OFL 1.1中「不得单独售卖字体文件」的条款。如您遇到此类店铺贩售本字体，**请不要购买**！您支付的款项**不会**流向作者，您也**无法**获得任何更新或支持。
-> - 如果您希望向所在单位推荐本字体，但法务部门不认可SIL OFL 1.1协议的效力、要求提供传统「授权证明」，建议您放弃使用本字体，改用可开具授权证明的免费商用字体或购买商业版权字体。
-> - 近来发现，本字体遭到第三方使用AI（人工智能）技术训练后用于再生成字体，由于实际训练数据不明，生成的字体具有一定的法律风险。因此，如您遇到某些声称基于本字体或上游字体训练而成的AI字体，**请不要使用**！此字体项目的开发全程坚持不使用任何AI技术，各位用户可放心使用。
+## 简介
 
-## 概述
-遍黑体项目是基于[思源黑体](https://github.com/adobe-fonts/source-han-sans)，并以中国大陆字形为标准的对中日韩统一表意文字扩展区进行字形补充的项目，是「遍宇宙家族」中的一个子项目，该项目于2020年6月前后启动。
+**遍黑体项目（Plangothic Project）** 始于 2020 年 6 月，是「遍宇宙家族（Planiverse）」的子项目。本项目基于[思源黑体](https://github.com/adobe-fonts/source-han-sans)，采用中国大陆字形标准，为中日韩统一表意文字扩展区补充字形。
 
-## 收录范围
-本字体主要支援扩展B区至扩展J区的全部汉字，其他区块有零星的字符。
+- **收录范围**：覆盖中日韩统一表意文字扩展 B 区至扩展 J 区的全部汉字，另在基本区、扩展 A 区等区块零星收录少量字符。
+- **使用定位**：作为思源黑体的生僻字补充字体，适合与思源黑体搭配使用。
 
-## 贡献者
-- 主制作：[Usagixineist](https://github.com/Usagixineist)、[WAAO-SCREAMER](https://github.com/WAAO-SCREAMER)、Nachicraft、Magnetshroom
-- 其他技术协助：[0xAA55](https://github.com/0xAA55)、[Baysoftware](https://github.com/yi-bai)、Boris Ivanovich、[Henry Chan](https://github.com/hfhchan)、[Hulenkius](https://github.com/Hulenkius)、[Losketch](https://github.com/Losketch)
+## 快速上手
 
-还有不少其他曾经向遍黑体项目给予支持、参与制作的人员，也在此对他们表示感谢。
+### 1. 下载与版本选择
+
+前往 [Releases 页面](https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project/releases/latest) 下载最新版本：
+
+| 发行版本 | 包含内容 | 适用场景 |
+| :--- | :--- | :--- |
+| **Static**（推荐） | P1、P2 两个独立 TTF 文件 + 1 个 TTC 集合文件 | 绝大多数桌面及日常用户 |
+| **单独 TTF 文件** | 从 Static 提取的单个 P1 / P2 文件 | 按需单独下载使用 |
+| **OTF** | OpenType 格式字体 + TTC/OTC 文件 | 偏好 OTF 格式或专业排版软件 |
+| **Web** | WOFF2 格式网页字体 | 网站前端嵌入 |
+| **Super** | 包含上述全部格式 | 一次性获取全套文件（体积较大） |
+
+> 压缩包 `.zip` 与 `.7z` 内容完全一致，仅压缩率不同：`.zip` 系统原生支持解压，`.7z` 体积更小但需第三方解压软件。
+
+### 2. 安装与基础配置
+
+#### Windows（安装并配置全局字体后备）
+
+1. **安装字体**：下载 Static 版本的两个独立 TTF 文件（或单个 TTC 文件），右键点击文件并选择 **「为所有用户安装」**（需管理员权限）。
+2. **配置全局后备**：双击运行仓库中的 `registry/Plangothic-Install.reg`（需管理员权限），使系统自动调用遍黑体显示生僻字。
+3. **生效设置**：注销并重新登录 Windows 账户。
+4. **卸载方式**：删除已安装的字体文件，并运行 `registry/Plangothic-Uninstall.reg` 移除后备注册表项。
+
+> 进阶后备配置与多方案说明，请查阅[实验性后备配置说明](./registry/Experimental/README.md)。
+
+#### macOS / Linux / 移动设备
+
+- 建议直接下载并安装 **P1 和 P2 两个独立的 TTF（或 OTF）文件**，以确保各应用能完整调用全部扩展区字形。
+
+## 常见问题排查
+
+### 1. 为什么遍黑体分为 P1 和 P2 两个文件？
+单个字体文件最多只能容纳 65,535 个字形，而中日韩统一表意文字的总数远超该上限，因此必须拆分为两个文件。
+
+### 2. 安装 TTC 文件后，部分生僻字依然显示为空白或豆腐块（□）？
+- **原因**：Windows 可正常识别 TTC 集合中的全部字体；但在手机或部分桌面软件中直接安装 TTC 时，系统往往仅加载集合中的第一个字体（通常为 P1），导致 P2 字形无法显示。
+- **排查与解决**：改用分别安装 P1 和 P2 两个独立 TTF 文件，或在对应软件的字体设置中同时指定 P1 与 P2。
+
+### 3. 为什么项目里包含少量基本区和扩展 A 区的汉字？
+本项目的核心定位是「补充思源黑体」，基本区与扩展 A 区汉字通常直接由思源黑体显示即可。本项目仅收录了其中在 Unicode 中字形有改动或与原字形标准存在差异的零星字符（添加前均已与主流字体及 Unicode 码表比对）。
+
+### 4. 是否会推出其他字重、地区字形，或支持 CTL / IVS？
+不会。本项目定位为类似 [Unifont](https://unifoundry.com/unifont) 的基础显示用工具字体，不负责复杂文种排版（CTL）或表意文字异体序列（IVS），也因工程量过大暂无其他字重或地区字形计划。如有特定需求，可基于开源协议自行制作衍生字体。
+
+## 注意事项与免责声明
+
+- **字形美观度与标准差异**：项目成员并非专业字体设计师，部分增补字形的部件拼接可能略显生硬，与原版存在轻微违和感；此外，部分国标字形未完全遵循 [Unicode 官方码表](https://www.unicode.org/charts/) 样式，对此有严格要求者请慎用。
+- **技术与法律免责**：作者不保证字体数据在所有设备上的渲染准确性，亦不对使用本字体导致的系统损坏、索赔或法律纠纷承担任何明示或暗示的责任。
+- **非政治声明**：本仓库所有内容不含任何政治意图、隐喻或目的，与一切政治活动无关。
 
 ## 授权协议
 
-### 字体文件（SIL Open Font License 1.1）
+- **字体文件（[SIL Open Font License 1.1](LICENSE-OFL.txt)）**：可免费用于个人及商业用途，无需付费、告知或署名；可自由分发或嵌入软件/设备。修改或扩充后的衍生版本**须继续以 SIL OFL 1.1 发布，且严禁使用保留名称「Plangothic」「遍黑」**（仅转换格式可保留原名）；**严禁单独售卖字体文件本身**（仅允许随软件或硬件捆绑分发）。非官方中文参考译本见[猫啃网](https://www.maoken.com/ofl)。
+- **构建与开发代码（[MIT License](LICENSE-MIT.txt)）**：仓库中的源码、脚本与配置文件可自由使用、修改及商用分发。
 
-字体文件以 SIL Open Font License 1.1 协议发布。
-授权协议的中文文本参考（非官方译本）：https://www.maoken.com/ofl 。
+> 使用本仓库内容即视为同意遵守上述协议；作者未行使或延迟行使协议权利，不视为放弃该权利。
 
-#### 您可以：
-- 任何个人、团体、组织及企业可免费进行商业目的和非商业目的使用，无需支付费用、事先告知作者、标明来源信息或征得作者许可。
-- 对字体文件进行二次发布或安装、嵌入到任何软件或设备中，同时软件或设备可被再次分发或销售。
-- 对字体文件进行修改、扩充和格式转换。修改后的版本**严禁使用本字体的保留名称「Plangothic」、「遍黑」**，且**须以 SIL Open Font License 发布**（若仅对源字体进行格式转换，可继续使用该保留名称）。
+## 参与贡献与联系方式
 
-#### 您不可以：
-- 将字体文件本身单独售卖（字体可作为软件/设备的一部分进行捆绑销售，但不能单独作为商品出售）。
-- 将字体文件中的任何部分以非SIL Open Font License授权协议发表。
-- 其他上述未列明的违反SIL Open Font License授权协议的行为。
- 
-**免责声明（非协议条款）：**
-用户可在遵守当地法律法规的前提下自由使用。作者不对因使用本字体导致的任何系统损坏或法律纠纷承担责任。OFL 协议本身已包含免责条款，详见 [LICENSE-OFL.txt](LICENSE-OFL.txt)。
+使用过程中如遇问题或有字形改进建议，欢迎在 [GitHub Issues](https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project/issues) 反馈（请勿提交无关内容），或通过以下方式联系：
 
-### 构建与开发代码（MIT License）
-- 仓库中的源代码、脚本与配置文件以 MIT License 发布，可自由使用、修改、分发，包括商业用途。
+- **GitHub**：https://github.com/Fitzgerald-Porthmouth-Koenigsegg
+- **Twitter (X)**：https://twitter.com/Fitzgerald_P_K_/
+- **邮箱**：374601620@qq.com（备用：fitzgeraldkoenigsegg@gmail.com）
+- **QQ**：374601620
 
----
+> 欢迎具备地区字形、字形设计或 Unicode 基础的同好加入制作与校对，交流群：[QQ 群 1135661191](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=HvSdPx6z78suzTz51M3xGe-gENeaa1yc&authKey=eHjDZI54yDVbhyFjQqA2ImtV35LFy%2Fit8EuAzVDscVPcACE23L0hT314LiU9ey2%2F&noverify=0&group_code=1135661191)。
 
-**重要提醒：**
-- 使用本仓库中的任何内容，即默认视为同意遵守相应协议，详细的条款内容请参见[LICENSE-OFL.txt](LICENSE-OFL.txt)和[LICENSE-MIT.txt](LICENSE-MIT.txt)。
-- 本字体为可免费商用的字体，并以OFL协议发布，任何人均可免费使用、修改和分发。作者从未授权任何个人或机构**单独售卖本字体文件**。若您在获取字体文件时被要求支付费用，相关行为可能存在误导或诈骗风险，请务必谨慎。需要说明的是，OFL协议允许将字体作为其他付费软件或硬件的一部分进行捆绑分发。
-- 作者不行使、未能及时行使或未充分行使授权协议中所享有的合法权利，不视为放弃该权利，也不影响作者在将来行使该权利。
-- 本仓库中的所有内容不包含任何政治意图、隐喻及目的，与一切政治活动无关。作者不承担您使用该字体所产生的任何连带法律责任。
+## 赞助支持
 
-## 常见问题
-### 1. 为什么遍黑体是两个字体文件？
-- 因为一个字体所能容纳的字形数量有限（65535 个），而表意文字的总数量远大于这个值。
-### 2. 为什么这个项目包含少量基本区和扩展 A 区的汉字？
-- 因为本项目的宗旨是「基于[思源黑体](https://github.com/adobe-fonts/source-han-sans)进行的补充」，如需显示基本区和扩展 A 区的表意文字，直接使用思源黑体即可。本项目中所包含的零星的基本区和扩展 A 区的表意文字均为在 Unicode 内**有字形改动或者不符合本项目宗旨**的表意文字。本项目在添加这些表意文字之前均已与其他主流字体和 Unicode 码表内字形进行过比对。
-### 3. 未来是否会做包含其他字重（或其他地区字形）的版本？
-- 因为本项目工程量过于庞大，所以不会有此打算。若您有类似想法，可自行制作有关于您需求的该项目的衍生字体版本。
-### 4. 为什么这个项目里的字体不支持复杂文种排版（Complex Text Layout，CTL）或表意文字异体序列（Ideographic Variation Sequence，IVS）？
-- 因为本项目的字体使用性质侧重于工具字体、亦即不负责排版仅负责显示（类似于[Unifont](https://unifoundry.com/unifont)），使用复杂文种处理准确地排版这些语言文字，或是使用异体字选择器显示其它地区字形的功能**并不在**本项目的涵盖范围内。若您有类似的想法，可自行制作满足您需求的衍生字体。
-### 5. 本项目的TTC字体（即多个TrueType字体的合并）是否可以直接用于手机或在软件中使用？即是否可以直接安装在手机上并显示所有字形？遇到的问题是否适用于所有软件平台，或者只限于特定平台？
-- 本项目的 TTC 文件可在 Windows 上正常使用。直接在手机上安装 TTC 文件时，只能使用集合中的一套字体（通常为 P1），因此无法同时显示集合中的全部字形。在软件中使用时，可能需要额外设置才能显示全部字形。不同平台对 TTC 的兼容性可能有所不同，多数情况下需要额外步骤。
-### 6. 各个发行版本有什么区别？
-- **Super版本**：包含所有格式的字体文件，文件体积较大。
-- **Static版本**：包含P1和P2两个独立的TTF字体文件以及一个TTC文件。
-- **OTF版本**：OpenType格式的字体文件以及一个TTC/OTC文件。
-- **Web版本**：WOFF2格式的网页字体文件。
-- **单独的TTF文件**：是从Static中直接提取的，方便单独下载使用。
+「不积跬步，无以至千里。」若愿意支持本项目发展，捐助前请务必核对唯一官方收款账户：**支付宝：Fitzgerald K.**、**微信：蔽芪茢·茇䓮·蓲䒤菥**（若用户名变动将第一时间更新）。本页面为唯一正式受捐渠道，其他渠道均属冒用，请勿轻信。所有捐助将逐一记录并仅用于项目技术开支；捐助者意见会被认真考量，但捐款不改变项目的公益性质与宗旨。
 
-**压缩格式**：.7z和.zip文件内容相同，仅压缩率不同。.7z体积更小但可能需要第三方解压软件，.zip体积稍大但系统自带支持。
-
-<details>
-<summary><b>附：将遍黑体安装至Windows平台并全局Fallback的方法：</b></summary>
-
-**基础安装方法：**
-
-1. **安装字体**：下载TTF版字体文件（两个单独的ttf或者单个的ttc文件任选其一），右键选择"为所有用户安装"（需要管理员权限）；
-2. **配置后备**：双击运行 `registry/Plangothic-Install.reg`（需要管理员权限）
-3. **重新登录**：注销并重新登录Windows账户使设置生效
-4. **卸载**：删除已安装的字体文件可卸载字体。需要移除后备设置时，运行 `registry/Plangothic-Uninstall.reg`。
-
-> **高级用法和详细说明**：请查看[实验性后备配置说明](./registry/Experimental/README.md)。
-</details>
-
-## 支持我们
-「不积跬步，无以至千里。」遍黑体项目制作难度大，制作时间长，若愿意支持我们，在此致以诚挚感谢！您的捐助可以帮助遍黑体项目以更好发展。您还可以通过其他方式做出贡献，如帮助检查错误字形，对不美观字形提出改进意见等。
-
-在您捐助之前请务必注意以下几点：
-- 捐款前请务必仔细确认付款账户（支付宝：Fitzgerald K.、微信：蔽芪茢·茇䓮·蓲䒤菥。如用户名有改动，则第一时间会做出更正），我们无法承担您受骗的损失。
-- 目前只有这一个页面是正式的受捐页面。如果您在其它地方看到此项目的捐款链接，请立刻对其进行举报，必要时可协助相关司法机关。
-- 您向本项目捐助，即默认表明您赞同我们的理念，并愿意以此种方式支持我们的发展。捐助者提出的意见会被认真考虑，但捐款再多也没有权利以个人意志改变本项目的宗旨和公益性质。
-- 捐助后如愿意，可留言写明您的捐款时间和金额，感谢您对本项目的支持。
-- 所有捐助资金均会逐一记录，并将全部用于该项目的技术支持等开销，不会被私用。
 ![Sponsor Image](./documentation/samples/1650383987393.svg)
 
-## 联系方式
-您在使用本字体的过程中如有任何问题和建议，欢迎反馈。您可在项目中提交issue（严禁提交无关内容），也可以通过下列联系方式进行反馈：
-- GitHub: https://github.com/Fitzgerald-Porthmouth-Koenigsegg
-- Twitter: https://twitter.com/Fitzgerald_P_K_/
-- 邮箱: 374601620@qq.com（备用邮箱：fitzgeraldkoenigsegg@gmail.com）
-- QQ: 374601620
+## 制作团队与参考项目
 
-## 其他说明
-1. 任何人都可以参与到遍黑体项目的制作中，但需确保您对地区字形、字形美观、软件使用、Unicode 等方面有一定的基础，关于此方面可加入该项目的 QQ 群 [1135661191](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=HvSdPx6z78suzTz51M3xGe-gENeaa1yc&authKey=eHjDZI54yDVbhyFjQqA2ImtV35LFy%2Fit8EuAzVDscVPcACE23L0hT314LiU9ey2%2F&noverify=0&group_code=1135661191) 进行详细商讨质询。
-2. 本项目长期招贤纳士，您可以动用自己的一份力，让身边更多的人了解该企划。我们也欢迎字体制作方面的技术人才，欢迎大家继续完善该项目，您可以通过上面的联系方式与作者联系。遍黑体项目的发展离不开你们的宣传和鼓励。
-3. 本项目成员并不是专业的字体设计师，所以会导致字体的字形结构可能不甚美观，补字与原版相比可能略有违和感。此外由于成员的时间与精力有限，项目并没有多余的时间精修，部分汉字的部件拼接会很生硬，因此作者无法保证字体本身数据的准确性及预期呈现效果在您的设备是否能够完美复现，作者不对本字体作任何明示或暗示的保证，亦不承担您使用该字体所产生的任何索赔、损害或可归责事由而来的任何责任。
-4. 本字体包含的部分国标字形**未完全遵循**[Unicode官方码表文件](https://www.unicode.org/charts/)中所展示的字形，十分介意者请勿使用。
-5. 本项目部分或全部借用或参考了其他工具或开源字体项目，主要包括：
-    - [思源黑体](https://github.com/adobe-fonts/source-han-sans)。
-    - Noto系列里的其他字体。
-    - [oppekebekkanko](https://oppekebekkanko.booth.pm/)所开发的[すきまゴシック（Sukima Gothic、隙间黑体）](https://oppekebekkanko.booth.pm/items/2117070)。
-    - [昭源黑体](https://github.com/chiron-fonts/chiron-hei-hk)。
-    - [奈白不弍](https://github.com/Buernia)所开发的[煮豆黑体](https://github.com/Buernia/Zhudou-Sans)。
-    - [白易](https://github.com/yi-bai)所开发的[字统网](https://zi.tools)。
-    - [Gothic Nguyen（阮黑体）](https://github.com/TKYKmori/Gothic-Nguyen)。
-    - [Unicode官方码表文件](https://www.unicode.org/charts/)。
-    - [Unihan数据库](https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip)。
-    - [ぼんのう堂](https://shokaki.booth.pm)所开发的[しょかき変体仮名ゴチック（Shokaki Hentaigana Gothic）](https://shokaki.booth.pm/items/5633978)。
-    - [Unicodia](https://github.com/Mercury13/unicodia/)。
-    - [尚古黑体](https://github.com/GuiWonder/Shanggu)。
-    - [寒蝉端黑体](https://github.com/Warren2060/ChillDuanSans)。
-    - [源萃黑体](https://genzui.mkpo.li/sans)。
+- **主制作**：[Usagixineist](https://github.com/Usagixineist)、[WAAO-SCREAMER](https://github.com/WAAO-SCREAMER)、Nachicraft、Magnetshroom
+- **技术协助**：[0xAA55](https://github.com/0xAA55)、[Baysoftware](https://github.com/yi-bai)、Boris Ivanovich、[Henry Chan](https://github.com/hfhchan)、[Hulenkius](https://github.com/Hulenkius)、[Losketch](https://github.com/Losketch)
+- **参考字体与工具**：[思源黑体](https://github.com/adobe-fonts/source-han-sans)、Noto 系列字体、[すきまゴシック（隙间黑体）](https://oppekebekkanko.booth.pm/items/2117070)（[oppekebekkanko](https://oppekebekkanko.booth.pm/)）、[昭源黑体](https://github.com/chiron-fonts/chiron-hei-hk)、[煮豆黑体](https://github.com/Buernia/Zhudou-Sans)（[奈白不弍](https://github.com/Buernia)）、[字统网](https://zi.tools)（[白易](https://github.com/yi-bai)）、[Gothic Nguyen（阮黑体）](https://github.com/TKYKmori/Gothic-Nguyen)、[Unicode 官方码表](https://www.unicode.org/charts/)、[Unihan 数据库](https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip)、[しょかき変体仮名ゴチック](https://shokaki.booth.pm/items/5633978)（[ぼんのう堂](https://shokaki.booth.pm)）、[Unicodia](https://github.com/Mercury13/unicodia/)、[尚古黑体](https://github.com/GuiWonder/Shanggu)、[寒蝉端黑体](https://github.com/Warren2060/ChillDuanSans)、[源萃黑体](https://github.com/mkpoli/GenZui)。
+
+感谢所有曾为本项目提供支持与参与制作的人员。
 
 ## 关于「遍宇宙家族」（Planiverse）
-该字体家族由 Fitzgerald 在 2023 年 12 月创设，目前涵盖了以下的几个子字体项目：
-1. **Plangothic Project（遍黑体项目）**：基于思源黑体，并以中国大陆字形为标准的对中日韩越统一表意文字扩展区进行字形补充的项目。
-    - **项目状态**：保持跟进Unicode最新版本中。
-2. **Planwritzen Project（遍蕤体项目）**：基于 Fitzgerald 自己的手写体，并以遍黑体项目中的字形为标准的字体项目，其字符收录范围暂定为思源黑体+遍黑体（或可能会有字符范围的扩充）。
-    - **项目状态**：已创设项目本体，但未创建项目主页。
-3. **Planschrift Project（遍玨体项目）**：基于汇文明朝体，对中日韩越统一表意文字扩展区进行字形补充的项目，其字符收录范围暂定为在汇文明朝体的字符范围基础上扩充至思源黑体+遍黑体。
-    - **项目状态**：已创设项目本体和[项目主页](https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Planschrift_Project)，但未完成。
-4. ***Planseal Project（遍篆体项目）***：基于《说文解字》小篆体，对中日韩越统一表意文字扩展区进行字形补充的项目。
-    - **项目状态**：由于Unicode 18.0新增小篆区块，因此其与遍黑体项目、遍蕤体项目、遍玨体项目合并，成为其中的一部分。
-5. **Planicon Project（遍象体项目）**：基于字统网中部分汉字图标的字形补充的项目，其字符收录范围暂定为基本区和扩展A区，其他汉字区块散有字形。
-    - **项目状态**：已创设项目本体，但未创建项目主页，项目名称暂定。
-6. **Plantsing Project（遍擎体项目）**：基于武英殿本《康熙字典》，对中日韩越统一表意文字扩展区进行字形补充的项目，其字符收录范围暂定为与遍黑体项目拉齐。
-    - **项目状态**：未创设项目本体和项目主页。
-7. ***Plangul Project（遍训体项目）***：基于思源黑体，但以汉字的形式对谚文进行字形制作的项目，其字符收录范围暂定为基本谚文和扩展谚文。
-    - **项目状态**：与遍黑体项目合并，成为其中的一部分。
-8. **Planfixibit Project（遍缮体项目）**：基于[Fixedsys Excelsior](https://github.com/kika/fixedsys)，跟进最新版本的Unicode，并进行字符补充的项目。
-    - **项目状态**：未创设项目本体和项目主页，项目名称暂定。
-9. **Plantone Project（遍磊体项目）**：基于《开成石经》，对中日韩越统一表意文字扩展区进行字形补充的项目。
-    - **项目状态**：未创设项目本体和项目主页，项目名称暂定。
-> [!WARNING]
->
-> 1. 严格意义上来说，遍象体项目、遍缮体项目、遍训体项目不符合收录进「遍宇宙家族」的要求，但出于方便考虑，仍然将这三个项目纳入进该家族中。
-> 2. 遍象体项目疑似容易产生版权争端。
+
+由 Fitzgerald 于 2023 年 12 月创设的系列字体计划，各子项目状态如下：
+
+| 子项目 | 基础 / 参考来源 | 当前状态 |
+| :--- | :--- | :--- |
+| **Plangothic（遍黑体）** | 思源黑体（大陆字形标准） | 持续跟进 Unicode 最新版 |
+| **Planwritzen（遍蕤体）** | Fitzgerald 手写体（参考遍黑体字形） | 已建项目本体，暂无主页 |
+| **Planschrift（遍玨体）** | 汇文明朝体（目标范围拉齐遍黑体） | 已建本体及[主页](https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Planschrift_Project)，制作中 |
+| ***Planseal（遍篆体）*** | 《说文解字》小篆 | 因 Unicode 18.0 新增小篆区块，已并入遍黑体、遍蕤体、遍玨体 |
+| ***Plangul（遍训体）*** | 思源黑体（汉字化谚文） | 已并入遍黑体项目 |
+| **Planicon（遍象体）** | 字统网部分汉字图标（基本区及扩展 A 为主） | 已建本体，暂定名，暂无主页 |
+| **Plantsing（遍擎体）** | 武英殿本《康熙字典》 | 未创建本体与主页 |
+| **Planfixibit（遍缮体）** | [Fixedsys Excelsior](https://github.com/kika/fixedsys) | 未创建本体与主页，暂定名 |
+| **Plantone（遍磊体）** | 《开成石经》 | 未创建本体与主页，暂定名 |
+
+> 注：严格而言，遍象体、遍缮体、遍训体不符合家族收录规范，出于管理便利暂归入本家族；其中遍象体可能存在版权争议。
 
 ## 星标历史
+
 [![Star History Chart](https://api.star-history.com/chart?repos=fitzgerald-porthmouth-koenigsegg/plangothic_project&type=date&legend=top-left)](https://www.star-history.com/?repos=fitzgerald-porthmouth-koenigsegg%2Fplangothic_project&type=timeline&legend=top-left)
