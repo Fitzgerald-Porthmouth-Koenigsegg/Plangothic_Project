@@ -23,6 +23,7 @@ env:
   PYTHON_VERSION: "3.12"
   FONTFORGE_RELEASE_ID: "20251009"
   FONTFORGE_VERSION: "2025-10-09"
+  FONTFORGE_SHA256: bf72ec45305c663da7d2288822b7d2cfc37846716322bdca4075273c0cef8294
 
 jobs:
   build:
@@ -43,12 +44,11 @@ jobs:
           cache: pip
           cache-dependency-path: tools/build-fonts/requirements.txt
 
-      - name: Restore FontForge cache
-        id: fontforge-cache
+      - name: Cache FontForge AppImage
         uses: actions/cache@v5
         with:
-          path: ~/.cache/plangothic/fontforge-${{ env.FONTFORGE_VERSION }}
-          key: fontforge-${{ runner.os }}-${{ runner.arch }}-${{ env.FONTFORGE_VERSION }}
+          path: ~/.cache/plangothic/FontForge.AppImage
+          key: fontforge-${{ runner.os }}-${{ runner.arch }}-${{ env.FONTFORGE_SHA256 }}
 
       - name: Install system dependencies
         shell: bash
@@ -57,48 +57,33 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install --no-install-recommends -y p7zip-full
 
-      - name: Download and extract FontForge
-        if: steps.fontforge-cache.outputs.cache-hit != 'true'
+      - name: Verify and configure FontForge
         shell: bash
         run: |
           set -euo pipefail
-
-          cache_dir="$HOME/.cache/plangothic/fontforge-${FONTFORGE_VERSION}"
-          mkdir -p "$cache_dir"
-
-          appimage="$cache_dir/FontForge.AppImage"
-          curl --fail --location --retry 3 \
-            --output "$appimage" \
-            "https://github.com/fontforge/fontforge/releases/download/${FONTFORGE_RELEASE_ID}/FontForge-${FONTFORGE_VERSION}-Linux-x86_64.AppImage"
+          appimage="$HOME/.cache/plangothic/FontForge.AppImage"
+          if [[ ! -f "$appimage" ]]; then
+            mkdir -p "$(dirname "$appimage")"
+            curl --fail --location --retry 3 --output "$appimage" \
+              "https://github.com/fontforge/fontforge/releases/download/${FONTFORGE_RELEASE_ID}/FontForge-${FONTFORGE_VERSION}-Linux-x86_64.AppImage"
+          fi
+          echo "$FONTFORGE_SHA256  $appimage" | sha256sum --check
           chmod +x "$appimage"
-
-          (
-            cd "$cache_dir"
-            rm -rf appdir squashfs-root
-            ./FontForge.AppImage --appimage-extract >/dev/null
-            mv squashfs-root appdir
-            rm -f FontForge.AppImage
-          )
-
-      - name: Configure FontForge
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          appdir="$HOME/.cache/plangothic/fontforge-${FONTFORGE_VERSION}/appdir"
-          test -x "$appdir/usr/bin/fontforge"
-
-          sudo tee /usr/local/bin/fontforge >/dev/null <<EOF
+          cd "$RUNNER_TEMP"
+          "$appimage" --appimage-extract >/dev/null
+          test -x squashfs-root/usr/bin/fontforge
+          mkdir -p bin
+          cat > bin/fontforge <<'EOF'
           #!/usr/bin/env bash
-          export APPDIR="$appdir"
-          export PATH="\$APPDIR/usr/bin:\$PATH"
-          export LD_LIBRARY_PATH="\$APPDIR/usr/lib:\${LD_LIBRARY_PATH:-}"
-          export PYTHONPATH="\$APPDIR/usr/lib/python3/dist-packages:\${PYTHONPATH:-}"
-          exec "\$APPDIR/usr/bin/fontforge" "\$@"
+          export APPDIR="$RUNNER_TEMP/squashfs-root"
+          export PATH="$APPDIR/usr/bin:$PATH"
+          export LD_LIBRARY_PATH="$APPDIR/usr/lib:${LD_LIBRARY_PATH:-}"
+          export PYTHONPATH="$APPDIR/usr/lib/python3/dist-packages:${PYTHONPATH:-}"
+          exec "$APPDIR/usr/bin/fontforge" "$@"
           EOF
-          sudo chmod +x /usr/local/bin/fontforge
-
-          fontforge -version
+          chmod +x bin/fontforge
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          bin/fontforge -version
 
       - name: Install Python dependencies
         shell: bash
@@ -107,25 +92,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install --requirement tools/build-fonts/requirements.txt
 
-      - name: Extract source fonts
-        shell: bash
-        run: |
-          set -euo pipefail
-          rm -rf build optimized fonts build-info
-          mkdir -p build
-          7z x -y sources/Plangothic-Regular.7z -obuild
-
       - name: Build and validate fonts
-        shell: bash
-        run: |
-          set -euo pipefail
-          python tools/build-fonts/build_fonts.py \
-            --input-dir build \
-            --optimized-dir optimized \
-            --output-dir fonts \
-            --build-info-dir build-info \
-            --source-archive sources/Plangothic-Regular.7z \
-            --jobs "$(nproc)"
+        run: python tools/build-fonts/build_fonts.py --jobs "$(nproc)"
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v7
@@ -143,24 +111,15 @@ jobs:
         run: |
           set -euo pipefail
 
-          deploy_dir="$RUNNER_TEMP/plangothic-build-branch"
-          rm -rf "$deploy_dir"
-          mkdir -p "$deploy_dir"
-          cp -a fonts build-info "$deploy_dir/"
-
+          export GIT_INDEX_FILE="$RUNNER_TEMP/build.index"
+          git read-tree --empty
+          git add -f -- fonts build-info
+          tree="$(git write-tree)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git checkout --orphan generated-build
-          git rm -rf --ignore-unmatch .
-          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf -- {} +
-
-          cp -a "$deploy_dir/fonts" ./fonts
-          cp -a "$deploy_dir/build-info" ./build-info
-
-          git add fonts build-info
-          git commit -m "build: ${GITHUB_SHA:0:7}"
-          git push --force origin HEAD:build
+          snapshot="$(git commit-tree "$tree" -m "build: ${GITHUB_SHA:0:7}")"
+          previous="$(git ls-remote origin refs/heads/build | cut -f1)"
+          git push --force-with-lease="refs/heads/build:$previous" origin "$snapshot:refs/heads/build"
 
       - name: Write workflow summary
         if: success()

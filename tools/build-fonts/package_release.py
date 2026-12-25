@@ -1,15 +1,17 @@
-#!/usr/bin/env python3
 """Create Plangothic release archives from the generated build branch."""
 
 from __future__ import annotations
 
 import argparse
-import hashlib
-from pathlib import Path
 import re
 import shutil
 import subprocess
+from pathlib import Path
 from urllib.parse import quote
+
+from outputs import FONT_FILES, check_files, staged_directory
+from provenance import sha256
+from update_release_notes import END_MARKER, START_MARKER
 
 PACKAGE_DIRS = {
     "OTF": "otf",
@@ -17,30 +19,13 @@ PACKAGE_DIRS = {
     "Web": "web",
 }
 
-START_MARKER = "<!-- plangothic-downloads:start -->"
-END_MARKER = "<!-- plangothic-downloads:end -->"
-
 
 def safe_component(value: str, label: str) -> str:
-    value = value.strip()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", value):
         raise ValueError(
             f"Invalid {label}: {value!r}; use letters, digits, dot, underscore, plus, or hyphen"
         )
     return value
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def require_nonempty_directory(path: Path) -> None:
-    if not path.is_dir() or not any(item.is_file() for item in path.rglob("*")):
-        raise FileNotFoundError(f"Missing or empty font directory: {path}")
 
 
 def create_archives(dist_dir: Path, package_dir: Path) -> list[Path]:
@@ -103,39 +88,40 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     fonts_dir = args.fonts_dir.resolve()
-    dist_dir = args.dist_dir.resolve()
+    destination = args.dist_dir.absolute()
     font_name = safe_component(args.font_name, "font name")
     version = safe_component(args.version, "version")
 
-    for subdirectory in PACKAGE_DIRS.values():
-        require_nonempty_directory(fonts_dir / subdirectory)
+    check_files(fonts_dir, FONT_FILES)
+    if destination.resolve().is_relative_to(fonts_dir) or fonts_dir.is_relative_to(
+        destination.resolve()
+    ):
+        raise ValueError("Package and font directories overlap")
 
-    shutil.rmtree(dist_dir, ignore_errors=True)
-    dist_dir.mkdir(parents=True)
+    packages = {**PACKAGE_DIRS, "Super": ""}
+    expected = {"SHA256SUMS.txt", "download-links.md"}
+    expected.update(Path(name).name for name in FONT_FILES if name.endswith(".ttf"))
+    for kind, folder in packages.items():
+        base = f"{font_name}-{kind}-{version}"
+        expected.update({base + ".zip", base + ".7z"})
+        for name in FONT_FILES:
+            if not folder or name.startswith(folder + "/"):
+                expected.add(f"{base}/{Path(name).name if folder else name}")
 
-    release_files: list[Path] = []
-    for package_name, subdirectory in PACKAGE_DIRS.items():
-        package_dir = dist_dir / f"{font_name}-{package_name}-{version}"
-        shutil.copytree(fonts_dir / subdirectory, package_dir)
-        release_files.extend(create_archives(dist_dir, package_dir))
+    with staged_directory(destination, expected) as dist:
+        assets = []
+        for kind, folder in packages.items():
+            package = dist / f"{font_name}-{kind}-{version}"
+            shutil.copytree(fonts_dir / folder, package)
+            assets.extend(create_archives(dist, package))
+        for font in sorted((fonts_dir / "static").glob("*.ttf")):
+            assets.append(Path(shutil.copy2(font, dist / font.name)))
 
-    super_dir = dist_dir / f"{font_name}-Super-{version}"
-    super_dir.mkdir()
-    for subdirectory in PACKAGE_DIRS.values():
-        shutil.copytree(fonts_dir / subdirectory, super_dir / subdirectory)
-    release_files.extend(create_archives(dist_dir, super_dir))
+        lines = [f"{sha256(path)}  {path.name}\n" for path in sorted(assets)]
+        (dist / "SHA256SUMS.txt").write_text("".join(lines), encoding="utf-8")
+        write_download_links(dist, args.repository, font_name, version)
 
-    static_dir = dist_dir / f"{font_name}-Static-{version}"
-    release_files.extend(sorted(static_dir.glob("*.ttf")))
-
-    checksum_lines = [f"{sha256(path)}  {path.relative_to(dist_dir).as_posix()}" for path in release_files]
-    (dist_dir / "SHA256SUMS.txt").write_text("\n".join(sorted(checksum_lines)) + "\n", encoding="utf-8")
-
-    write_download_links(dist_dir, args.repository, font_name, version)
-
-    print("Created release assets:")
-    for path in sorted(release_files):
-        print(f"- {path}")
+    print(f"Generated {len(assets)} assets in {destination}")
     return 0
 
 

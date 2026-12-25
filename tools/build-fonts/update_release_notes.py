@@ -1,11 +1,9 @@
-#!/usr/bin/env python3
 """Insert or replace the generated Plangothic download table in release notes."""
 
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
-import re
 
 START_MARKER = "<!-- plangothic-downloads:start -->"
 END_MARKER = "<!-- plangothic-downloads:end -->"
@@ -19,29 +17,34 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def main() -> int:
+def update_notes(current: str, block: str) -> str:
+    block = block.strip()
+    if (
+        not block.startswith(START_MARKER)
+        or not block.endswith(END_MARKER)
+        or block.count(START_MARKER) != 1
+        or block.count(END_MARKER) != 1
+    ):
+        raise ValueError("Invalid download block")
+    if START_MARKER not in current and END_MARKER not in current:
+        return (current.rstrip() + "\n\n" if current.strip() else "") + block + "\n"
+    if (
+        current.count(START_MARKER) != 1
+        or current.count(END_MARKER) != 1
+        or current.index(START_MARKER) > current.index(END_MARKER)
+    ):
+        raise ValueError("Invalid download markers in release notes")
+    start = current.index(START_MARKER)
+    end = current.index(END_MARKER) + len(END_MARKER)
+    return current[:start] + block + current[end:]
+
+
+def main() -> None:
     args = parse_args()
-    current = args.current_body.read_text(encoding="utf-8").strip()
-    block = args.block_file.read_text(encoding="utf-8").strip()
-
-    if START_MARKER not in block or END_MARKER not in block:
-        raise ValueError("The generated download block is missing its marker comments")
-
-    pattern = re.compile(
-        re.escape(START_MARKER) + r".*?" + re.escape(END_MARKER),
-        flags=re.DOTALL,
-    )
-
-    if pattern.search(current):
-        updated = pattern.sub(block, current)
-    elif current:
-        updated = f"{current}\n\n{block}"
-    else:
-        updated = block
-
-    args.output.write_text(updated.rstrip() + "\n", encoding="utf-8")
-    return 0
+    current = args.current_body.read_text(encoding="utf-8")
+    block = args.block_file.read_text(encoding="utf-8")
+    args.output.write_text(update_notes(current, block), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

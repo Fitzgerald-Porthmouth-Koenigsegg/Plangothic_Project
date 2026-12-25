@@ -1,105 +1,101 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
+"""Subset a font by Unicode ranges, literal text or a UTF-8 file."""
 
-"""
-font_subset.py - 字体子集化工具
-使用 fonttools 中的 pyftsubset 功能创建字体子集
-
-Usage 使用方法:
-    python font_subset.py 原字体.ttf -u 4E00-9FFF,3000-303F -f woff2
-    python font_subset.py 原字体.ttf -t "这是要包含的中文文本" -f woff2
-    python font_subset.py 原字体.ttf --text-file 文本内容.txt -f woff2
-"""
+from __future__ import annotations
 
 import argparse
-import os
+import re
 import subprocess
+import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-def parse_arguments():
-    parser = argparse.ArgumentParser(description='字体子集化工具')
-    parser.add_argument('font_file', help='原始字体文件路径')
-    parser.add_argument('--output', '-o', help='输出文件路径，默认为原文件名加上"_subset"后缀', default=None)
-    parser.add_argument('--flavor', '-f', help='输出格式 (woff, woff2)', default=None)
-    parser.add_argument('--unicodes', '-u', help='Unicode范围，例如：U+4E00-U+9FFF,U+3000-U+303F')
-    parser.add_argument('--text', '-t', help='要包含的文本')
-    parser.add_argument('--text-file', help='包含要子集化文本的文件路径')
-    parser.add_argument('--layout-features', help='要保留的OpenType特性，例如：kern,liga')
-    
-    return parser.parse_args()
+from fontTools.ttLib import TTFont
 
-def create_font_subset(args):
-    # 检查字体文件是否存在
-    if not os.path.exists(args.font_file):
-        print(f"错误: 字体文件 '{args.font_file}' 不存在")
-        return False
-    
-    # 构建输出文件路径
-    if args.output is None:
-        font_path = Path(args.font_file)
-        output_dir = font_path.parent
-        output_name = f"{font_path.stem}_subset{font_path.suffix}"
-        if args.flavor:
-            output_name = f"{font_path.stem}_subset.{args.flavor}"
-        output_path = output_dir / output_name
-        args.output = str(output_path)
-    
-    # 构建命令
-    cmd = ['pyftsubset', args.font_file, f'--output-file={args.output}']
-    
-    # 添加Unicode范围参数
-    if args.unicodes:
-        cleaned_unicodes = args.unicodes.replace("U+", "")
-        cmd.append(f'--unicodes={cleaned_unicodes}')
-    
-    # 添加文本参数
-    if args.text:
-        cmd.append(f'--text={args.text}')
-    
-    # 添加文本文件参数
+
+def unicode_ranges(value: str) -> str:
+    if value == "*":
+        return value
+    items = re.split(r"[,\s]+", value.strip().upper().replace("U+", ""))
+    for item in items:
+        if not re.fullmatch(r"(?:0X)?[0-9A-F]{1,6}(?:-(?:0X)?[0-9A-F]{1,6})?", item):
+            raise argparse.ArgumentTypeError(f"Invalid Unicode range: {item}")
+        start, _, end = item.partition("-")
+        if not int(start, 16) <= int(end or start, 16) <= 0x10FFFF:
+            raise argparse.ArgumentTypeError(f"Invalid Unicode range: {item}")
+    return ",".join(items).replace("0X", "")
+
+
+def subset(args: argparse.Namespace) -> Path:
+    source = args.font_file
+    if not args.unicodes and not args.text and not args.text_file:
+        raise ValueError("Specify --unicodes, --text or --text-file")
     if args.text_file:
-        if not os.path.exists(args.text_file):
-            print(f"错误: 文本文件 '{args.text_file}' 不存在")
-            return False
-        cmd.append(f'--text-file={args.text_file}')
-    
-    # 添加输出格式参数
-    if args.flavor:
-        cmd.append(f'--flavor={args.flavor}')
-    
-    # 添加布局特性参数
-    if args.layout_features:
-        cmd.append(f'--layout-features={args.layout_features}')
+        with args.text_file.open(encoding="utf-8-sig") as stream:
+            if not stream.read(1):
+                raise ValueError("Empty text file")
 
-    cmd.append('--notdef-outline')
-    cmd.append('--notdef-glyph')
+    with TTFont(source, lazy=True) as font:
+        sfnt = "otf" if font.sfntVersion == "OTTO" else "ttf"
+        default_format = font.flavor or sfnt
 
-    # 检查是否至少指定了一种子集化方法
-    if not (args.unicodes or args.text or args.text_file):
-        print("错误: 请至少指定一种子集化方法 (--unicodes, --text 或 --text-file)")
-        return False
-    
-    # 执行命令
+    fmt = args.flavor or (args.output.suffix[1:].lower() if args.output else default_format)
+    output = args.output or source.with_name(f"{source.stem}_subset.{fmt}")
+    if fmt not in (sfnt, "woff", "woff2") or output.suffix.lower() != f".{fmt}":
+        raise ValueError(f"Incompatible output format: {output}")
+    for path in (source, args.text_file):
+        if path and (
+            output.resolve() == path.resolve() or (output.exists() and output.samefile(path))
+        ):
+            raise ValueError(f"Output would overwrite an input: {path}")
+
+    command = [
+        sys.executable,
+        "-m",
+        "fontTools.subset",
+        str(source.resolve()),
+        "--notdef-outline",
+        "--notdef-glyph",
+    ]
+    if args.unicodes:
+        command.append(f"--unicodes={args.unicodes}")
+    if args.text:
+        command.append(f"--text={args.text}")
+    if args.text_file:
+        command.append(f"--text-file={args.text_file}")
+    if fmt != sfnt:
+        command.append(f"--flavor={fmt}")
+    if args.layout_features is not None:
+        command.append(f"--layout-features={args.layout_features}")
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent) as directory:
+        generated = Path(directory) / output.name
+        subprocess.run([*command, f"--output-file={generated}"], check=True)
+        with TTFont(generated) as result:
+            if not result.getBestCmap():
+                raise ValueError("No requested characters were found in the font")
+        generated.replace(output)
+    return output
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("font_file", type=Path)
+    parser.add_argument("-o", "--output", type=Path)
+    parser.add_argument("-f", "--flavor", choices=("woff", "woff2"))
+    parser.add_argument(
+        "-u", "--unicodes", type=unicode_ranges, help="For example U+4E00-U+9FFF,U+20000"
+    )
+    parser.add_argument("-t", "--text")
+    parser.add_argument("--text-file", type=Path)
+    parser.add_argument("--layout-features")
+    args = parser.parse_args()
     try:
-        print(f"执行命令: {' '.join(cmd)}")
-        subprocess.run(cmd, check=True)
-        print(f"子集化完成! 输出文件: {args.output}")
-        original_size = os.path.getsize(args.font_file) / 1024
-        subset_size = os.path.getsize(args.output) / 1024
-        print(f"原始大小: {original_size:.2f} KB")
-        print(f"子集大小: {subset_size:.2f} KB")
-        print(f"压缩率: {(1 - subset_size/original_size) * 100:.2f}%")
-        return True
-    except subprocess.CalledProcessError as e:
-        print(f"子集化过程中出现错误: {e}")
-        return False
-    except Exception as e:
-        print(f"发生未知错误: {e}")
-        return False
+        output = subset(args)
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        parser.error(str(exc))
+    print(f"Generated {output} ({output.stat().st_size} bytes)")
 
-def main():
-    args = parse_arguments()
-    create_font_subset(args)
 
 if __name__ == "__main__":
     main()

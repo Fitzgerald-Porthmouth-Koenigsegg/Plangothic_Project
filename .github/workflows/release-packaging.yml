@@ -38,9 +38,10 @@ jobs:
       - name: Checkout packaging tools
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || github.ref_name }}
+          ref: ${{ github.sha }}
           path: source
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Checkout generated fonts
         uses: actions/checkout@v6
@@ -48,6 +49,7 @@ jobs:
           ref: build
           path: build-output
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -73,6 +75,12 @@ jobs:
 
           font_name="${INPUT_FONT_NAME:-$DEFAULT_FONT_NAME}"
 
+          for value in "$version" "$font_name"; do
+            if [[ ! "$value" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]]; then
+              echo "::error::Invalid package name or version."
+              exit 1
+            fi
+          done
           printf 'VERSION=%s\n' "$version" >> "$GITHUB_ENV"
           printf 'FONT_NAME=%s\n' "$font_name" >> "$GITHUB_ENV"
 
@@ -81,36 +89,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          expected_sha="$(git -C source rev-parse HEAD)"
-          expected_fingerprint="$(python source/tools/build-fonts/provenance.py --repo-root source)"
-
-          readarray -t build_values < <(python - <<'PY'
-          import json
-          from pathlib import Path
-
-          info = json.loads(Path('build-output/build-info/build-info.json').read_text(encoding='utf-8'))
-          print(info['source']['commit_sha'])
-          print(info['source']['input_fingerprint'])
-          PY
-          )
-          built_sha="${build_values[0]}"
-          built_fingerprint="${build_values[1]}"
-
-          echo "Selected source commit:      $expected_sha"
-          echo "Build branch source commit:  $built_sha"
-          echo "Selected input fingerprint:  $expected_fingerprint"
-          echo "Build branch fingerprint:    $built_fingerprint"
-
-          if [[ "$expected_fingerprint" != "$built_fingerprint" ]]; then
-            if [[ "$GITHUB_EVENT_NAME" == "release" ]]; then
-              echo "::error::The build branch does not match the font-building inputs at release $VERSION. Run Build Fonts on the release tag before publishing."
-              exit 1
-            fi
-
-            echo "::warning::The selected ref and build branch use different font-building inputs. Manual packaging will continue."
-          elif [[ "$expected_sha" != "$built_sha" ]]; then
-            echo "::notice::The commits differ, but all font-building inputs are identical; packaging is safe to continue."
+          args=(--repo-root source --verify build-output)
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            args+=(--allow-input-mismatch)
           fi
+          python source/tools/build-fonts/provenance.py "${args[@]}"
 
       - name: Install packaging dependency
         shell: bash
@@ -129,6 +112,7 @@ jobs:
             --font-name "$FONT_NAME" \
             --version "$VERSION" \
             --repository "$GITHUB_REPOSITORY"
+          (cd dist && sha256sum --check SHA256SUMS.txt)
 
       - name: Upload manual-run artifact
         if: github.event_name == 'workflow_dispatch'
@@ -151,7 +135,7 @@ jobs:
             dist/*.7z
             dist/*.zip
             dist/SHA256SUMS.txt
-            dist/${{ env.FONT_NAME }}-Static-${{ env.VERSION }}/*.ttf
+            dist/*.ttf
 
       - name: Update release download table
         if: github.event_name == 'release'
