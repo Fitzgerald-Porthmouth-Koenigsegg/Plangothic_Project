@@ -1,0 +1,98 @@
+{
+  "schema_version": 2,
+  "built_at": "2026-12-25T13:41:14.557681Z",
+  "source": {
+    "commit_sha": "146274e797334601b55a72b26e53a563c1e42d77",
+    "ref": "main",
+    "commit_message": "test",
+    "archive": "sources/Plangothic-Regular.7z",
+    "archive_sha256": "597a1e2174f5ab0ac779470cd91ed94710fc94e56d66a1b2367c4c1f597e1b13",
+    "input_fingerprint": "3d9c7dc5e2eca4a6ba121e956ed9ed93282d4b129ab38c4463c270bccceb8800",
+    "inputs": [
+      {
+        "path": "sources/Plangothic-Regular.7z",
+        "size": 14010586,
+        "sha256": "597a1e2174f5ab0ac779470cd91ed94710fc94e56d66a1b2367c4c1f597e1b13"
+      },
+      {
+        "path": "tools/optimize_glyph.py",
+        "size": 7416,
+        "sha256": "d1bbd5170c2a38ba7b552ff673f131b45b25217ccc4d347ad81f97ab06060733"
+      },
+      {
+        "path": "tools/convert_font.py",
+        "size": 8561,
+        "sha256": "5d97dfe63890e6f0852ec9e484d313b8090ee5b5d13bda5068391aee69e92080"
+      },
+      {
+        "path": "tools/build-fonts/build_fonts.py",
+        "size": 12624,
+        "sha256": "128f6aa32d67c80f6166c246a77c23d6675d08bea6ce9eb2dadd86aed8e555d9"
+      },
+      {
+        "path": "tools/build-fonts/requirements.txt",
+        "size": 32,
+        "sha256": "6cd2b75a452516f75bd26c5567aaf3fb150c3766f5dfb26b4c03b69ebda0b5a5"
+      },
+      {
+        "path": ".github/workflows/build-fonts.yml",
+        "size": 5810,
+        "sha256": "8a2db62170998f53da83f902e4dd6237f96822987bbfb54ef4de0ccb7f432a53"
+      }
+    ]
+  },
+  "workflow": {
+    "run_id": "51792697852",
+    "run_number": "25",
+    "actor": "Losketch",
+    "repository": "Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project"
+  },
+  "toolchain": {
+    "python": "3.12.16",
+    "fontforge": "Copyright (c) 2000-2025. See AUTHORS for Contributors.",
+    "fonttools": "4.63.0",
+    "brotli": "1.2.0"
+  },
+  "files": [
+    {
+      "path": "fonts/otf/Plangothic.ttc",
+      "size": 28862888,
+      "sha256": "77714b56300c6c828543ec7dc287b7b1f37b5f3104860f648914b8a6c5d35c72"
+    },
+    {
+      "path": "fonts/otf/PlangothicP1-Regular.otf",
+      "size": 18228520,
+      "sha256": "e3cd9cef47a309ad0de2df330ad7b7fbb4034997dc525f812c7b628df6cddf10"
+    },
+    {
+      "path": "fonts/otf/PlangothicP2-Regular.otf",
+      "size": 10634388,
+      "sha256": "aba044613934b4c2846cb0329386715d485cf778797b8df9d4d04c8d50c84033"
+    },
+    {
+      "path": "fonts/static/Plangothic.ttc",
+      "size": 32869924,
+      "sha256": "767dbc6c013b2b3aeaa400eeb3ccab32b8765307b8f444657bfd92340bfed71b"
+    },
+    {
+      "path": "fonts/static/PlangothicP1-Regular.ttf",
+      "size": 20410664,
+      "sha256": "f44aea720a0d87ff9669d6c3e7ad43e0375c0dccf0883a1a262891e3e9b9f936"
+    },
+    {
+      "path": "fonts/static/PlangothicP2-Regular.ttf",
+      "size": 12459248,
+      "sha256": "2e8b5c1a1e9244511d3c47a0d32d9d076aac5b55b76eabae6cc20c7d6e90f96a"
+    },
+    {
+      "path": "fonts/web/PlangothicP1-Regular.woff2",
+      "size": 8496392,
+      "sha256": "c38ee7fc58fa0b892493ba28564c7516c29a3d706cc7606d8adb736529b5b1b8"
+    },
+    {
+      "path": "fonts/web/PlangothicP2-Regular.woff2",
+      "size": 4188808,
+      "sha256": "4b7d19b0ec3db81577dbe3a88415932e1da8e2a9083f1b18bae7663c8c61a0f3"
+    }
+  ]
+}
