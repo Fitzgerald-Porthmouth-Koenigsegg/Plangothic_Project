@@ -134,7 +134,20 @@ Questions, bug reports, and glyph suggestions are welcome via [GitHub Issues](ht
 
 - **Main contributors**: [Usagixineist](https://github.com/Usagixineist), [WAAO-SCREAMER](https://github.com/WAAO-SCREAMER), Nachicraft, Magnetshroom
 - **Technical assistance**: [0xAA55](https://github.com/0xAA55), [Baysoftware](https://github.com/yi-bai), Boris Ivanovich, [Henry Chan](https://github.com/hfhchan), [Hulenkius](https://github.com/Hulenkius), [Losketch](https://github.com/Losketch)
-- **Referenced fonts & tools**: [Source Han Sans](https://github.com/adobe-fonts/source-han-sans), Noto fonts, [Sukima Gothic (すきまゴシック)](https://oppekebekkanko.booth.pm/items/2117070) by [oppekebekkanko](https://oppekebekkanko.booth.pm/), [Chiron Hei HK](https://github.com/chiron-fonts/chiron-hei-hk), [Zhudou-Sans](https://github.com/Buernia/Zhudou-Sans) by [Buernia](https://github.com/Buernia), [Zi.tools](https://zi.tools) by [Yi Bai](https://github.com/yi-bai), [Gothic Nguyen](https://github.com/TKYKmori/Gothic-Nguyen), [Official Unicode code charts](https://www.unicode.org/charts/), [Unihan database](https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip), [Shokaki Hentaigana Gothic](https://shokaki.booth.pm/items/5633978) by [ぼんのう堂](https://shokaki.booth.pm), [Unicodia](https://github.com/Mercury13/unicodia/), [Shanggu Sans](https://github.com/GuiWonder/Shanggu), [Chill Duan Sans](https://github.com/Warren2060/ChillDuanSans), [GenZui Sans](https://github.com/mkpoli/GenZui).
+- **Referenced fonts & tools**:
+    - [Source Han Sans](https://github.com/adobe-fonts/source-han-sans)
+    - Other Noto fonts
+    - [Sukima Gothic (すきまゴシック)](https://oppekebekkanko.booth.pm/items/2117070) by [oppekebekkanko](https://oppekebekkanko.booth.pm/)
+    - [Chiron Hei HK](https://github.com/chiron-fonts/chiron-hei-hk), [Zhudou-Sans](https://github.com/Buernia/Zhudou-Sans) by [Buernia](https://github.com/Buernia)
+    - [Zi.tools](https://zi.tools) by [Yi Bai](https://github.com/yi-bai)
+    - [Gothic Nguyen](https://github.com/TKYKmori/Gothic-Nguyen)
+    - [Official Unicode code charts](https://www.unicode.org/charts/)
+    - [Unihan database](https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip)
+    - [Shokaki Hentaigana Gothic](https://shokaki.booth.pm/items/5633978) by [ぼんのう堂](https://shokaki.booth.pm)
+    - [Unicodia](https://github.com/Mercury13/unicodia/)
+    - [Shanggu Sans](https://github.com/GuiWonder/Shanggu)
+    - [Chill Duan Sans](https://github.com/Warren2060/ChillDuanSans)
+    - [GenZui Sans](https://github.com/mkpoli/GenZui)
 
 Thanks to everyone else who has supported or contributed to the project.
 
@@ -150,11 +163,13 @@ Founded by Fitzgerald in December 2023, the Planiverse font family includes the 
 | ***Planseal*** | *Shuowen Jiezi* small seal script | Merged into Plangothic, Planwritzen, and Planschrift (Unicode 18.0 Seal block) |
 | ***Plangul*** | Source Han Sans (ideograph-style Hangul) | Merged into Plangothic |
 | **Planicon** | Ideograph icons from [Zi.tools](https://zi.tools/) (mainly Basic & Ext A) | Project created; tentative name, no homepage |
-| **Plantsing** | Wuying Hall *Kangxi Dictionary* | Not yet created |
+| **Plantsing** | Wuying Hall *Kangxi Dictionary* | Not yet created; tentative name |
 | **Planfixibit** | [Fixedsys Excelsior](https://github.com/kika/fixedsys) | Not yet created; tentative name |
 | **Plantone** | *Kaicheng Stone Classics* | Not yet created; tentative name |
 
-> Note: Strictly speaking, Planicon, Planfixibit, and Plangul fall outside the family's formal criteria and are listed here for convenience; Planicon may carry copyright risks.
+> [!NOTE]
+>
+> Strictly speaking, Planicon, Planfixibit, and Plangul fall outside the family's formal criteria and are listed here for convenience; Planicon may carry copyright risks.
 
 ## Star History
 

@@ -134,7 +134,21 @@
 
 - **主な制作者**：[Usagixineist](https://github.com/Usagixineist)、[WAAO-SCREAMER](https://github.com/WAAO-SCREAMER)、Nachicraft、Magnetshroom
 - **技術協力**：[0xAA55](https://github.com/0xAA55)、[Baysoftware](https://github.com/yi-bai)、Boris Ivanovich、[Henry Chan](https://github.com/hfhchan)、[Hulenkius](https://github.com/Hulenkius)、[Losketch](https://github.com/Losketch)
-- **参考フォント・ツール**：[源ノ角ゴシック](https://github.com/adobe-fonts/source-han-sans)、Noto シリーズ、[すきまゴシック](https://oppekebekkanko.booth.pm/items/2117070)（[oppekebekkanko](https://oppekebekkanko.booth.pm/)）、[昭源黑體（Chiron Hei HK）](https://github.com/chiron-fonts/chiron-hei-hk)、[煮豆黑體（Zhudou-Sans）](https://github.com/Buernia/Zhudou-Sans)（[奈白不弍](https://github.com/Buernia)）、[字統網（Zi.tools）](https://zi.tools)（[白易](https://github.com/yi-bai)）、[Gothic Nguyen](https://github.com/TKYKmori/Gothic-Nguyen)、[Unicode 公式コードチャート](https://www.unicode.org/charts/)、[Unihan データベース](https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip)、[しょかき変体仮名ゴチック](https://shokaki.booth.pm/items/5633978)（[ぼんのう堂](https://shokaki.booth.pm)）、[Unicodia](https://github.com/Mercury13/unicodia/)、[尚古黑體](https://github.com/GuiWonder/Shanggu)、[寒蝉端黑體](https://github.com/Warren2060/ChillDuanSans)、[源萃ゴシック](https://github.com/mkpoli/GenZui)。
+- **参考フォント・ツール**：
+    - [源ノ角ゴシック](https://github.com/adobe-fonts/source-han-sans)
+    - そ他 Noto シリーズ
+    - [すきまゴシック](https://oppekebekkanko.booth.pm/items/2117070)（[oppekebekkanko](https://oppekebekkanko.booth.pm/)）
+    - [昭源黑體（Chiron Hei HK）](https://github.com/chiron-fonts/chiron-hei-hk)
+    - [煮豆黑體（Zhudou-Sans）](https://github.com/Buernia/Zhudou-Sans)（[奈白不弍](https://github.com/Buernia)）
+    - [字統網（Zi.tools）](https://zi.tools)（[白易](https://github.com/yi-bai)）
+    - [Gothic Nguyen](https://github.com/TKYKmori/Gothic-Nguyen)
+    - [Unicode 公式コードチャート](https://www.unicode.org/charts/)
+    - [Unihan データベース](https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip)
+    - [しょかき変体仮名ゴチック](https://shokaki.booth.pm/items/5633978)（[ぼんのう堂](https://shokaki.booth.pm)）
+    - [Unicodia](https://github.com/Mercury13/unicodia/)
+    - [尚古黑體](https://github.com/GuiWonder/Shanggu)
+    - [寒蝉端黑體](https://github.com/Warren2060/ChillDuanSans)
+    - [源萃ゴシック](https://github.com/mkpoli/GenZui)
 
 その他ご協力・ご支援いただいたすべての皆様に感謝いたします。
 
@@ -150,11 +164,13 @@
 | ***Planseal（遍篆体）*** | 『説文解字』小篆 | Unicode 18.0 小篆ブロック追加に伴い Plangothic 等へ統合 |
 | ***Plangul（遍訓体）*** | 源ノ角ゴシック（漢字風ハングル） | Plangothic へ統合 |
 | **Planicon（遍象体）** | 字統網の一部漢字アイコン（基本・拡張 A 中心） | 本体作成済み、仮称、ホームページ未作成 |
-| **Plantsing（遍擎体）** | 武英殿本『康熙字典』 | 未作成 |
+| **Plantsing（遍擎体）** | 武英殿本『康熙字典』 | 未作成、仮称 |
 | **Planfixibit（遍繕体）** | [Fixedsys Excelsior](https://github.com/kika/fixedsys) | 未作成、仮称 |
 | **Plantone（遍磊体）** | 『開成石経』 | 未作成、仮称 |
 
-> 注：厳密には Planicon・Planfixibit・Plangul はファミリーの基準外ですが、便宜上ここに含めています。Planicon には著作権上の懸念が生じる可能性があります。
+> [!NOTE]
+>
+> 厳密には Planicon・Planfixibit・Plangul はファミリーの基準外ですが、便宜上ここに含めています。Planicon には著作権上の懸念が生じる可能性があります。
 
 ## スター履歴
 

@@ -144,7 +144,21 @@
 
 - **主製作**：[Usagixineist](https://github.com/Usagixineist)、[WAAO-SCREAMER](https://github.com/WAAO-SCREAMER)、Nachicraft、Magnetshroom
 - **技術協助**：[0xAA55](https://github.com/0xAA55)、[Baysoftware](https://github.com/yi-bai)、Boris Ivanovich、[Henry Chan](https://github.com/hfhchan)、[Hulenkius](https://github.com/Hulenkius)、[Losketch](https://github.com/Losketch)
-- **參考字體與工具**：[思源黑體](https://github.com/adobe-fonts/source-han-sans)、Noto 系列字體、[すきまゴシック（隙間黑體）](https://oppekebekkanko.booth.pm/items/2117070)（[oppekebekkanko](https://oppekebekkanko.booth.pm/)）、[昭源黑體](https://github.com/chiron-fonts/chiron-hei-hk)、[煮豆黑體](https://github.com/Buernia/Zhudou-Sans)（[奈白不弍](https://github.com/Buernia)）、[字統網](https://zi.tools)（[白易](https://github.com/yi-bai)）、[Gothic Nguyen（阮黑體）](https://github.com/TKYKmori/Gothic-Nguyen)、[Unicode 官方碼表](https://www.unicode.org/charts/)、[Unihan 資料庫](https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip)、[しょかき変体仮名ゴチック](https://shokaki.booth.pm/items/5633978)（[ぼんのう堂](https://shokaki.booth.pm)）、[Unicodia](https://github.com/Mercury13/unicodia/)、[尚古黑體](https://github.com/GuiWonder/Shanggu)、[寒蟬端黑體](https://github.com/Warren2060/ChillDuanSans)、[源萃黑體](https://github.com/mkpoli/GenZui)。
+- **參考字體與工具**：
+    - [思源黑體](https://github.com/adobe-fonts/source-han-sans)
+    - 其他 Noto 系列字體
+    - [すきまゴシック（隙間黑體）](https://oppekebekkanko.booth.pm/items/2117070)（[oppekebekkanko](https://oppekebekkanko.booth.pm/)）
+    - [昭源黑體](https://github.com/chiron-fonts/chiron-hei-hk)
+    - [煮豆黑體](https://github.com/Buernia/Zhudou-Sans)（[奈白不弍](https://github.com/Buernia)）
+    - [字統網](https://zi.tools)（[白易](https://github.com/yi-bai)）
+    - [Gothic Nguyen（阮黑體）](https://github.com/TKYKmori/Gothic-Nguyen)
+    - [Unicode 官方碼表](https://www.unicode.org/charts/)
+    - [Unihan 資料庫](https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip)
+    - [しょかき変体仮名ゴチック](https://shokaki.booth.pm/items/5633978)（[ぼんのう堂](https://shokaki.booth.pm)）
+    - [Unicodia](https://github.com/Mercury13/unicodia/)
+    - [尚古黑體](https://github.com/GuiWonder/Shanggu)
+    - [寒蟬端黑體](https://github.com/Warren2060/ChillDuanSans)
+    - [源萃黑體](https://github.com/mkpoli/GenZui)
 
 感謝所有曾為本項目提供支援與參與製作的人員。
 
@@ -160,11 +174,13 @@
 | ***Planseal（遍篆體）*** | 《說文解字》小篆 | 因 Unicode 18.0 新增小篆區塊，已併入遍黑體、遍蕤體、遍玨體 |
 | ***Plangul（遍訓體）*** | 思源黑體（漢字化諺文） | 已併入遍黑體項目 |
 | **Planicon（遍象體）** | 字統網部分漢字圖標（基本區及擴展 A 為主） | 已建本體，暫定名，暫無主頁 |
-| **Plantsing（遍擎體）** | 武英殿本《康熙字典》 | 未創建本體與主頁 |
+| **Plantsing（遍擎體）** | 武英殿本《康熙字典》 | 未創建本體與主頁，暫定名 |
 | **Planfixibit（遍繕體）** | [Fixedsys Excelsior](https://github.com/kika/fixedsys) | 未創建本體與主頁，暫定名 |
 | **Plantone（遍磊體）** | 《開成石經》 | 未創建本體與主頁，暫定名 |
 
-> 註：嚴格而言，遍象體、遍繕體、遍訓體不符合家族收錄規範，出於管理便利暫歸入本家族；其中遍象體可能存在版權爭議。
+> [!NOTE]
+>
+> 嚴格而言，遍象體、遍繕體、遍訓體不符合家族收錄規範，出於管理便利暫歸入本家族；其中遍象體可能存在版權爭議。
 
 ## 星標歷史
 

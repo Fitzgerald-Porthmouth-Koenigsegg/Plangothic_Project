@@ -68,21 +68,7 @@ def unlink_references(glyph: Any) -> None:
         return
 
 
-def process_line_endpoints(glyph: Any) -> None:
-    """Mark nearly horizontal or vertical adjacent points as corners."""
-    for contour in glyph.foreground:
-        previous_point = None
-        for point in contour:
-            if previous_point is not None and (
-                abs(point.x - previous_point.x) < 0.1
-                or abs(point.y - previous_point.y) < 0.1
-            ):
-                point.type = fontforge.splineCorner
-                previous_point.type = fontforge.splineCorner
-            previous_point = point
-
-
-def optimize_glyph(glyph: Any, simplify_tolerance: float) -> None:
+def optimize_glyph(glyph: Any, simplify_tolerance: float, *, autohint: bool = True) -> None:
     """Apply the established outline optimization sequence to one glyph.
 
     The operation order is intentionally kept compatible with the existing
@@ -91,7 +77,6 @@ def optimize_glyph(glyph: Any, simplify_tolerance: float) -> None:
     unlink_references(glyph)
 
     glyph.simplify(0.1, ("mergelines", "choosehv"), 0.1, 0.1, 0)
-    process_line_endpoints(glyph)
 
     glyph.simplify(
         simplify_tolerance,
@@ -112,10 +97,9 @@ def optimize_glyph(glyph: Any, simplify_tolerance: float) -> None:
         0.5,
     )
     glyph.round()
-    glyph.autoHint()
+    if autohint:
+        glyph.autoHint()
 
-    # Keep the legacy extension stage unchanged until output comparisons
-    # establish which operations can safely be removed.
     glyph.simplify(
         0.5,
         ("mergelines", "smoothcurves", "choosehv", "removesingletonpoints"),
@@ -124,8 +108,8 @@ def optimize_glyph(glyph: Any, simplify_tolerance: float) -> None:
         0.5,
     )
     glyph.width = int(round(glyph.width / 10.0) * 10)
-    glyph.balance()
-    glyph.autoHint()
+    if autohint:
+        glyph.autoHint()
 
     glyph.simplify(
         0,
