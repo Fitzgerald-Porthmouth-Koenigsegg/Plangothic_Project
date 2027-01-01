@@ -1,0 +1,67 @@
+{
+  "input": "regular-fonts/static/PlangothicP1-Regular.ttf",
+  "preset": "hei-light",
+  "filter": {
+    "unicode_version": "18.0.0",
+    "total_glyphs": 64574,
+    "selected_glyphs": 64442,
+    "excluded_glyphs": 132,
+    "excluded_by_reason": {
+      "category_Cc": 60,
+      "category_Cf": 1,
+      "category_Zs": 2,
+      "notdef": 1,
+      "symbol_for": 4,
+      "symbol_other": 64
+    },
+    "samples": {
+      "category_Cc": [
+        "U+0000",
+        "U+0001",
+        "U+0002",
+        "U+0003",
+        "U+0004"
+      ],
+      "category_Cf": [
+        "U+00AD"
+      ],
+      "category_Zs": [
+        "U+0020",
+        "U+00A0"
+      ],
+      "notdef": [
+        ".notdef"
+      ],
+      "symbol_for": [
+        "U+2408",
+        "U+2409",
+        "U+240D",
+        "U+2420"
+      ],
+      "symbol_other": [
+        "U+00A6",
+        "U+00A9",
+        "U+00AE",
+        "U+00B0",
+        "U+2654"
+      ]
+    }
+  },
+  "output": "out/static/PlangothicP1-Light.ttf",
+  "style": "Light",
+  "weight": 300,
+  "elapsed_seconds": 1093.39,
+  "build_stats": {
+    "total_glyphs": 64574,
+    "processed": 64440,
+    "changed": 64440,
+    "errors": 0,
+    "empty": 3,
+    "composites": 0,
+    "mean_offset": -10.60496316510196,
+    "max_offset": 24.441927977091357,
+    "hole_changes": 751,
+    "seconds": 1093.383888357,
+    "error_samples": []
+  }
+}
