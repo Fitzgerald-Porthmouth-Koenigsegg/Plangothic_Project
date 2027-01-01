@@ -24,12 +24,14 @@ env:
   FONTFORGE_RELEASE_ID: "20251009"
   FONTFORGE_VERSION: "2025-10-09"
   FONTFORGE_SHA256: bf72ec45305c663da7d2288822b7d2cfc37846716322bdca4075273c0cef8294
+  INKGROW_REPO: "https://github.com/RiyipuSipino/InkGrow.git"
+  INKGROW_REF: "e45b709a1d92d07645dd6a714030eeaafcf0dd6d"
 
 jobs:
-  build:
-    name: Build and deploy fonts
+  prepare-static:
+    name: Prepare Regular fonts
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 120
 
     steps:
       - name: Checkout source
@@ -92,8 +94,285 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install --requirement tools/build-fonts/requirements.txt
 
-      - name: Build and validate fonts
-        run: python tools/build-fonts/build_fonts.py --jobs "$(nproc)"
+      - name: Build optimized Regular TTF, OTF, and WOFF2
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracted optimized fonts/static fonts/otf fonts/web
+          7z x -y sources/Plangothic-Regular.7z -oextracted
+          for part in PlangothicP1 PlangothicP2; do
+            src="$(find extracted -type f -name "${part}-Regular.ttf" | head -n 1)"
+            test -n "$src"
+            cp "$src" "optimized/${part}-Regular.ttf"
+          done
+          printf '%s\n' PlangothicP1 PlangothicP2 | xargs -P "$(nproc)" -I{} \
+            fontforge -script tools/optimize_glyph.py "optimized/{}-Regular.ttf" -s 0.5
+          for part in PlangothicP1 PlangothicP2; do
+            mv "optimized/${part}-Regular_merge_glyphs.ttf" "fonts/static/${part}-Regular.ttf"
+            fontforge -script tools/convert_font.py "fonts/static/${part}-Regular.ttf" \
+              --output "fonts/otf/${part}-Regular.otf" --format otf
+            fontforge -script tools/convert_font.py "fonts/static/${part}-Regular.ttf" \
+              --output "fonts/web/${part}-Regular.woff2" --format woff2
+          done
+
+      - name: Upload Regular fonts
+        uses: actions/upload-artifact@v7
+        with:
+          name: regular-fonts
+          path: fonts/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+
+  generate-weights:
+    name: Build ${{ matrix.part }}-${{ matrix.weight }}
+    needs: prepare-static
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: PlangothicP1
+            preset: hei-light
+            weight: Light
+          - part: PlangothicP1
+            preset: hei-medium
+            weight: Medium
+          - part: PlangothicP1
+            preset: hei-semibold
+            weight: SemiBold
+          - part: PlangothicP1
+            preset: hei-bold
+            weight: Bold
+          - part: PlangothicP2
+            preset: hei-light
+            weight: Light
+          - part: PlangothicP2
+            preset: hei-medium
+            weight: Medium
+          - part: PlangothicP2
+            preset: hei-semibold
+            weight: SemiBold
+          - part: PlangothicP2
+            preset: hei-bold
+            weight: Bold
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Download Regular fonts
+        uses: actions/download-artifact@v6
+        with:
+          name: regular-fonts
+          path: regular-fonts
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: tools/build-fonts/requirements.txt
+
+      - name: Cache FontForge AppImage
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/plangothic/FontForge.AppImage
+          key: fontforge-${{ runner.os }}-${{ runner.arch }}-${{ env.FONTFORGE_SHA256 }}
+
+      - name: Verify and configure FontForge
+        shell: bash
+        run: |
+          set -euo pipefail
+          appimage="$HOME/.cache/plangothic/FontForge.AppImage"
+          if [[ ! -f "$appimage" ]]; then
+            mkdir -p "$(dirname "$appimage")"
+            curl --fail --location --retry 3 --output "$appimage" \
+              "https://github.com/fontforge/fontforge/releases/download/${FONTFORGE_RELEASE_ID}/FontForge-${FONTFORGE_VERSION}-Linux-x86_64.AppImage"
+          fi
+          echo "$FONTFORGE_SHA256  $appimage" | sha256sum --check
+          chmod +x "$appimage"
+          cd "$RUNNER_TEMP"
+          "$appimage" --appimage-extract >/dev/null
+          test -x squashfs-root/usr/bin/fontforge
+          mkdir -p bin
+          cat > bin/fontforge <<'EOF'
+          #!/usr/bin/env bash
+          export APPDIR="$RUNNER_TEMP/squashfs-root"
+          export PATH="$APPDIR/usr/bin:$PATH"
+          export LD_LIBRARY_PATH="$APPDIR/usr/lib:${LD_LIBRARY_PATH:-}"
+          export PYTHONPATH="$APPDIR/usr/lib/python3/dist-packages:${PYTHONPATH:-}"
+          exec "$APPDIR/usr/bin/fontforge" "$@"
+          EOF
+          chmod +x bin/fontforge
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Install Python dependencies and InkGrow
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install --requirement tools/build-fonts/requirements.txt
+          python -m pip install "inkgrow @ git+${INKGROW_REPO}@${INKGROW_REF}"
+
+      - name: Generate weight and convert formats
+        shell: bash
+        run: |
+          set -euo pipefail
+          stem="${{ matrix.part }}-${{ matrix.weight }}"
+          mkdir -p out/static out/otf out/web out/reports
+          python tools/build-fonts/generate_weights.py \
+            --input "regular-fonts/static/${{ matrix.part }}-Regular.ttf" \
+            --output "out/static/${stem}.ttf" \
+            --preset "${{ matrix.preset }}" \
+            --jobs "$(nproc)" \
+            --report "out/reports/${stem}.json"
+          fontforge -script tools/convert_font.py "out/static/${stem}.ttf" \
+            --output "out/otf/${stem}.otf" --format otf
+          fontforge -script tools/convert_font.py "out/static/${stem}.ttf" \
+            --output "out/web/${stem}.woff2" --format woff2
+
+      - name: Upload weight outputs
+        uses: actions/upload-artifact@v7
+        with:
+          name: weight-${{ matrix.part }}-${{ matrix.weight }}
+          path: out/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+
+  assemble:
+    name: Assemble collections and deploy build branch
+    needs: [prepare-static, generate-weights]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: tools/build-fonts/requirements.txt
+
+      - name: Install Python dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install --requirement tools/build-fonts/requirements.txt
+
+      - name: Download Regular fonts
+        uses: actions/download-artifact@v6
+        with:
+          name: regular-fonts
+          path: fonts
+
+      - name: Download weight artifacts
+        uses: actions/download-artifact@v6
+        with:
+          pattern: weight-*
+          merge-multiple: true
+          path: weight-artifacts
+
+      - name: Merge outputs, build TTC collections, and write manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp -r weight-artifacts/static/. fonts/static/
+          cp -r weight-artifacts/otf/. fonts/otf/
+          cp -r weight-artifacts/web/. fonts/web/
+          mkdir -p build-info
+          if [[ -d weight-artifacts/reports ]]; then
+            cp -r weight-artifacts/reports build-info/weight-reports
+          fi
+          python - <<'PY'
+          import datetime as dt
+          import json
+          import os
+          import sys
+          from contextlib import ExitStack
+          from pathlib import Path
+
+          sys.path.insert(0, "tools/build-fonts")
+          from fontTools.ttLib import TTCollection, TTFont
+          from outputs import FONT_FILES, PARTS, WEIGHTS, check_files
+          from provenance import compute_input_provenance, sha256
+
+          fonts_dir = Path("fonts")
+          build_info_dir = Path("build-info")
+          for kind, ext in (("static", "ttf"), ("otf", "otf")):
+              for weight in WEIGHTS:
+                  inputs = [fonts_dir / kind / f"{part}-{weight}.{ext}" for part in PARTS]
+                  output = fonts_dir / kind / f"Plangothic-{weight}.ttc"
+                  with ExitStack() as stack:
+                      ttc = TTCollection()
+                      ttc.fonts = [
+                          stack.enter_context(
+                              TTFont(path, recalcBBoxes=False, recalcTimestamp=False)
+                          )
+                          for path in inputs
+                      ]
+                      ttc.save(output)
+
+          check_files(fonts_dir, FONT_FILES)
+          files = [
+              {
+                  "path": "fonts/" + path.relative_to(fonts_dir).as_posix(),
+                  "size": path.stat().st_size,
+                  "sha256": sha256(path),
+              }
+              for path in sorted(fonts_dir.rglob("*"))
+              if path.is_file()
+          ]
+          provenance = compute_input_provenance(Path("."), Path("sources/Plangothic-Regular.7z"))
+          info = {
+              "schema_version": 2,
+              "built_at": dt.datetime.now(dt.UTC).isoformat().replace("+00:00", "Z"),
+              "source": {
+                  "commit_sha": os.environ.get("GITHUB_SHA", ""),
+                  "ref": os.environ.get("GITHUB_REF_NAME", ""),
+                  "archive": "sources/Plangothic-Regular.7z",
+                  "archive_sha256": provenance["files"][0]["sha256"],
+                  "simplify": 0.5,
+                  "inkgrow_ref": os.environ.get("INKGROW_REF", ""),
+                  "input_fingerprint": provenance["fingerprint"],
+                  "inputs": provenance["files"],
+              },
+              "workflow": {
+                  "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                  "run_number": os.environ.get("GITHUB_RUN_NUMBER", ""),
+                  "actor": os.environ.get("GITHUB_ACTOR", ""),
+                  "repository": os.environ.get("GITHUB_REPOSITORY", ""),
+              },
+              "files": files,
+          }
+          (build_info_dir / "build-info.json").write_text(
+              json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          manifest = [
+              "# Build artifact manifest",
+              "",
+              f"- Source commit: `{info['source']['commit_sha']}`",
+              f"- Source archive SHA-256: `{info['source']['archive_sha256']}`",
+              f"- Build input fingerprint: `{info['source']['input_fingerprint']}`",
+              "",
+              "| File | Size (bytes) | SHA-256 |",
+              "| --- | ---: | --- |",
+          ]
+          manifest.extend(
+              f"| `{entry['path']}` | {entry['size']} | `{entry['sha256']}` |" for entry in files
+          )
+          (build_info_dir / "manifest.md").write_text("\n".join(manifest) + "\n", encoding="utf-8")
+          PY
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v7
@@ -110,7 +389,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           export GIT_INDEX_FILE="$RUNNER_TEMP/build.index"
           git read-tree --empty
           git add -f -- fonts build-info
@@ -137,14 +415,3 @@ jobs:
             find fonts -type f | sort
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Debug build failure
-        if: failure()
-        shell: bash
-        run: |
-          echo "===== Generated font files ====="
-          find . -type f \( -name '*.ttf' -o -name '*.otf' -o -name '*.ttc' -o -name '*.woff2' \) | sort || true
-          echo "===== Disk usage ====="
-          df -h
-          echo "===== Git status ====="
-          git status --short --branch || true

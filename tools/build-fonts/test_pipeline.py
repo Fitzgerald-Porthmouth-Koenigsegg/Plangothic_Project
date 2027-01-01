@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from build_fonts import discover_sources
+from generate_weights import exclusion_reason
 from outputs import EXPECTED_STEMS, FONT_FILES, check_files, staged_directory
 from package_release import safe_component
 from provenance import sha256, verify_build
@@ -83,3 +84,19 @@ class PipelineTests(unittest.TestCase):
         for invalid in (START_MARKER, END_MARKER, END_MARKER + START_MARKER, block * 2):
             with self.assertRaises(ValueError):
                 update_notes(invalid, block)
+
+    def test_unicode_exclusion_rules(self):
+        self.assertEqual(exclusion_reason(0x0000), "category_Cc")
+        self.assertEqual(exclusion_reason(0x200B), "category_Cf")
+        self.assertEqual(exclusion_reason(0x0020), "category_Zs")
+        self.assertEqual(exclusion_reason(0x2400), "symbol_for")
+        self.assertEqual(exclusion_reason(0x00A6), "symbol_other")
+        self.assertEqual(exclusion_reason(0x1D800), "symbol_other")
+        self.assertEqual(exclusion_reason(0x0558), "undefined")
+        self.assertIsNone(exclusion_reason(0x2E80))
+        self.assertIsNone(exclusion_reason(0x2FF0))
+        self.assertIsNone(exclusion_reason(0x31D2))
+        self.assertIsNone(exclusion_reason(0x4E00))
+        self.assertIn("static/Plangothic-Bold.ttc", FONT_FILES)
+        self.assertIn("otf/PlangothicP2-Light.otf", FONT_FILES)
+        self.assertIn("web/PlangothicP1-SemiBold.woff2", FONT_FILES)

@@ -4,12 +4,19 @@ from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-EXPECTED_STEMS = ("PlangothicP1-Regular", "PlangothicP2-Regular")
+PARTS = ("PlangothicP1", "PlangothicP2")
+WEIGHTS = ("Light", "Regular", "Medium", "SemiBold", "Bold")
+EXPECTED_STEMS = tuple(f"{part}-Regular" for part in PARTS)
 FONT_FILES = {
-    f"{folder}/{stem}.{extension}"
+    f"{folder}/{part}-{weight}.{extension}"
     for folder, extension in (("static", "ttf"), ("otf", "otf"), ("web", "woff2"))
-    for stem in EXPECTED_STEMS
-} | {"static/Plangothic.ttc", "otf/Plangothic.ttc"}
+    for part in PARTS
+    for weight in WEIGHTS
+} | {
+    f"{folder}/Plangothic-{weight}.ttc"
+    for folder in ("static", "otf")
+    for weight in WEIGHTS
+}
 
 
 def check_files(root: Path, expected: set[str], *, complete: bool = True) -> None:

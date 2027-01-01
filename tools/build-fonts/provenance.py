@@ -14,6 +14,7 @@ BUILD_INPUT_PATHS = (
     "tools/optimize_glyph.py",
     "tools/convert_font.py",
     "tools/build-fonts/build_fonts.py",
+    "tools/build-fonts/generate_weights.py",
     "tools/build-fonts/outputs.py",
     "tools/build-fonts/provenance.py",
     "tools/build-fonts/requirements.txt",
